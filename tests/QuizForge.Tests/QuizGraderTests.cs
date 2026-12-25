@@ -38,8 +38,7 @@ public class QuizGraderTests
     [TestCase(74, true)]
     [TestCase(75, true)]
     [TestCase(76, false)]
-    public void Grade_ThreeCorrectAnswers_ReturnsExpectedPassResult(
-        int passingPercentage,
+    public void Grade_ThreeCorrectAnswers_ReturnsExpectedPassResult(int passingPercentage,
         bool expectedPassed)
     {
         // Act

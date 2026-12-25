@@ -144,8 +144,8 @@ public class QuizStatisticsTests
         var questionResults = new QuestionResult[totalQuestions];
         for (int index = 0; index < totalQuestions; index++)
         {
-            questionResults[index] = new QuestionResult(
-                $"q{index + 1}", isCorrect: index < score);
+            questionResults[index] = new QuestionResult($"q{index + 1}",
+                isCorrect: index < score);
         }
 
         return new QuizResult(score, totalQuestions, passed, questionResults);

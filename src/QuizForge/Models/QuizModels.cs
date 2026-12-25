@@ -28,11 +28,8 @@ public sealed class SubmittedAnswer
 
 public sealed class QuizResult
 {
-    public QuizResult(
-        int score,
-        int totalQuestions,
-        bool passed,
-        QuestionResult[] questionResults)
+    public QuizResult(int score, int totalQuestions, bool passed,
+                      QuestionResult[] questionResults)
     {
         Score = score;
         TotalQuestions = totalQuestions;

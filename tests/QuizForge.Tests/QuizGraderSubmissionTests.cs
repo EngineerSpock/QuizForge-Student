@@ -39,16 +39,14 @@ public class QuizGraderSubmissionTests
     }
 
     [TestCaseSource(nameof(InvalidSubmissions))]
-    public void Grade_InvalidSubmission_ThrowsArgumentException(
-        SubmittedAnswer[] answers)
+    public void Grade_InvalidSubmission_ThrowsArgumentException(SubmittedAnswer[] answers)
     {
         // Arrange
         var questions = CreateQuestions();
         var grader = new QuizGrader();
 
         // Act / Assert
-        Assert.Throws<ArgumentException>(
-            () => grader.Grade(questions, answers, 75m));
+        Assert.Throws<ArgumentException>(() => grader.Grade(questions, answers, 75m));
     }
 
     [Test]

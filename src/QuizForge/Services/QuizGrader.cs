@@ -6,18 +6,16 @@ namespace QuizForge;
 
 public sealed class QuizGrader
 {
-    public QuizResult Grade(
-        QuizQuestion[] questions,
-        SubmittedAnswer[] answers,
-        decimal passingPercentage)
+    public QuizResult Grade(QuizQuestion[] questions, SubmittedAnswer[] answers,
+                            decimal passingPercentage)
     {
         ArgumentNullException.ThrowIfNull(questions);
         ArgumentNullException.ThrowIfNull(answers);
 
         if (questions.Length == 0)
         {
-            throw new ArgumentException(
-                "A quiz must contain at least one question.", nameof(questions));
+            throw new ArgumentException("A quiz must contain at least one question.",
+                                        nameof(questions));
         }
 
         if (passingPercentage < 0m || passingPercentage > 100m)
@@ -37,22 +35,20 @@ public sealed class QuizGrader
 
             if (!questionsById.TryGetValue(answer.QuestionId, out var question))
             {
-                throw new ArgumentException(
-                    $"Unknown question: {answer.QuestionId}.", nameof(answers));
+                throw new ArgumentException($"Unknown question: {answer.QuestionId}.",
+                                            nameof(answers));
             }
 
             if (!question.OptionIds.Contains(answer.OptionId))
             {
                 throw new ArgumentException(
-                    $"Invalid option for question: {answer.QuestionId}.",
-                    nameof(answers));
+                    $"Invalid option for question: {answer.QuestionId}.", nameof(answers));
             }
 
             if (!answeredQuestionIds.Add(answer.QuestionId))
             {
                 throw new ArgumentException(
-                    $"Duplicate answer for question: {answer.QuestionId}.",
-                    nameof(answers));
+                    $"Duplicate answer for question: {answer.QuestionId}.", nameof(answers));
             }
 
             if (answer.OptionId == question.CorrectOptionId)
@@ -65,12 +61,9 @@ public sealed class QuizGrader
         decimal percentage = score * 100m / questions.Length;
         bool passed = percentage >= passingPercentage;
 
-        var questionResults = questions.Select(question => new QuestionResult(
-            question.Id,
-            correctQuestionIds.Contains(question.Id)));
+        var questionResults = questions.Select(question =>
+            new QuestionResult(question.Id, correctQuestionIds.Contains(question.Id)));
 
-        return new QuizResult(
-            score, questions.Length, passed,
-            questionResults.ToArray());
+        return new QuizResult(score, questions.Length, passed, questionResults.ToArray());
     }
 }

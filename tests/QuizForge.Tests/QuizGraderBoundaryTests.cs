@@ -39,11 +39,8 @@ public class QuizGraderBoundaryTests
     }
 
     [TestCaseSource(nameof(PassingCases))]
-    public void Grade_ValidAnswers_ReturnsExpectedResult(
-        string[] selectedOptions,
-        decimal passingPercentage,
-        int expectedScore,
-        bool expectedPassed)
+    public void Grade_ValidAnswers_ReturnsExpectedResult(string[] selectedOptions,
+        decimal passingPercentage, int expectedScore, bool expectedPassed)
     {
         // Arrange
         var questions = CreateQuestions();

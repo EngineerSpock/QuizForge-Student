@@ -1,5 +1,11 @@
 using QuizForge;
 
+if (args.Contains("--workflow"))
+{
+    await WorkflowDemo.RunAsync();
+    return;
+}
+
 var questions = new[]
 {
     new QuizQuestion("q1", new[] { "A", "B" }, correctOptionId: "B"),

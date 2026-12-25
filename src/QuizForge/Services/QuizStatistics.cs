@@ -12,7 +12,6 @@ public static class QuizStatistics
         if (results.Length == 0)
             return 0m;
 
-        return results.Average(
-            result => result.Score * 100m / result.TotalQuestions);
+        return results.Average(result => result.Score * 100m / result.TotalQuestions);
     }
 }
