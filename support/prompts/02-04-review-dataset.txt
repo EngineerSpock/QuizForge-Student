@@ -1,0 +1,14 @@
+Read R3 in docs/quiz-grading-rules.md and inspect the existing QuizGrader tests.
+
+Review these candidate cases:
+- unknown question: q99=B
+- another unknown question: absent=B
+- option not offered for q2: q2=B
+- duplicate answer: q1=B, then q1=A
+- correct q1, omitted q2
+
+Use q1 with options A/B, correct B, and q2 with options A/C, correct C.
+
+Remove duplicates or already-covered behavior, look for one useful missing case around matching answers by QuestionId, then add only the cases that provide distinct coverage.
+
+Follow the existing test style and run the relevant tests when you're done.

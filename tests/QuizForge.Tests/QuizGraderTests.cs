@@ -35,14 +35,18 @@ public class QuizGraderTests
     {
     }
 
-    [Test]
-    public void Grade_PercentageAtPassingThreshold_ReturnsPassed()
+    [TestCase(74, true)]
+    [TestCase(75, true)]
+    [TestCase(76, false)]
+    public void Grade_ThreeCorrectAnswers_ReturnsExpectedPassResult(
+        int passingPercentage,
+        bool expectedPassed)
     {
         // Act
-        var result = _grader.Grade(_questions, _answers.ToArray(), 75m);
+        var result = _grader.Grade(_questions, _answers.ToArray(), passingPercentage);
 
         // Assert
-        Assert.That(result.Passed, Is.True);
+        Assert.That(result.Passed, Is.EqualTo(expectedPassed));
     }
 
     [Test]

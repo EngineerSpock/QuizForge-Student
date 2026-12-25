@@ -1,0 +1,10 @@
+Read R4 and the current API notes in docs/quiz-grading-rules.md.
+
+Propose a compact set of boundary cases for QuizGrader covering:
+- below, exactly at, and above 75%;
+- thresholds 0 and 100;
+- 3/4 correct at a 76% threshold;
+- 2/3 correct at a 67% threshold;
+- the current API boundaries just outside 0..100.
+
+For each case, give the inputs and expected result with a short justification.

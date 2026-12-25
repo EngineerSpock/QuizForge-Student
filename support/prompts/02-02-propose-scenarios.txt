@@ -1,0 +1,4 @@
+Add NUnit tests for QuizStatistics.CalcOverallScorePercentage.
+Cover normal and edge cases, follow the existing test style, and run the tests.
+
+No discussion here.

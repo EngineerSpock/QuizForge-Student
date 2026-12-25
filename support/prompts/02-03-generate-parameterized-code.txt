@@ -1,0 +1,6 @@
+Turn the boundary cases we just reviewed into NUnit tests in QuizGraderBoundaryTests.
+
+Use parameterized tests where they make the cases clearer, keep the existing CreateQuestions helper, and follow the current test style.
+
+Include the invalid threshold cases and the 2/3-at-67% case.
+Run the relevant tests when you're done.

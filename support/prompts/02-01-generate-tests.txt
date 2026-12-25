@@ -1,0 +1,8 @@
+Use docs/quiz-grading-rules.md as the source of expected behavior.
+
+Review the current QuizGrader and existing NUnit tests, then add two focused tests:
+1. A listed but incorrect option earns no point.
+2. An omitted question appears in QuestionResults with IsCorrect=false.
+
+Follow the existing test style and keep the change focused.
+Run the relevant tests when you're done.
