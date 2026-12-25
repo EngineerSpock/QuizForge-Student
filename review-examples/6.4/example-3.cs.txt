@@ -1,0 +1,12 @@
+var summary = await service.GetAsync(learnerId, courseId, token);
+
+// Assert
+using (Assert.EnterMultipleScope())
+{
+    Assert.That(summary.LearnerId, Is.EqualTo("learner-a"));
+    Assert.That(summary.CourseId, Is.EqualTo("course-testing"));
+    Assert.That(summary.RequiredCompletedCount, Is.EqualTo(1));
+    Assert.That(summary.RequiredTotalCount, Is.EqualTo(3));
+    Assert.That(summary.HasPassedQuiz, Is.True);
+    Assert.That(summary.IsCompleted, Is.False);
+}

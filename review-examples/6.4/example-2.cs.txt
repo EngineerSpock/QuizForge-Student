@@ -1,0 +1,2 @@
+attemptStore.ListAsync(learnerId, courseId, token)
+    .Returns(Task.FromResult<IReadOnlyList<QuizAttempt>>([attempt]));

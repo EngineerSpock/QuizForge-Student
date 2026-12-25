@@ -45,14 +45,12 @@ public sealed class QuizResult
 
 public sealed class QuestionResult
 {
-    public QuestionResult(string questionId, bool isCorrect, string? selectedOptionId = null)
+    public QuestionResult(string questionId, bool isCorrect)
     {
         QuestionId = questionId;
         IsCorrect = isCorrect;
-        SelectedOptionId = selectedOptionId;
     }
 
     public string QuestionId { get; }
     public bool IsCorrect { get; }
-    public string? SelectedOptionId { get; }
 }

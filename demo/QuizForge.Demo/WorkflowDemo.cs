@@ -18,7 +18,11 @@ internal static class WorkflowDemo
             var quiz = new QuizDefinition("quiz-testing-final", questions, 75m,
                 questions.ToDictionary(q => q.Id, q =>
                     $"The correct option for {q.Id} is {q.CorrectOptionId}."));
-            var course = new CourseDefinition("course-testing", quiz);
+            var course = new CourseDefinition("course-testing", quiz, new[]
+            {
+                new Lesson("lesson-1", true), new Lesson("lesson-2", true),
+                new Lesson("lesson-3", true), new Lesson("lesson-extra", false)
+            });
             var catalog = new CourseCatalog(new[] { course });
             var attempts = new QuizAttemptStore(Path.Combine(directory, "attempts.jsonl"));
             var submissions = new QuizService(catalog, attempts, new QuizGrader());
@@ -30,6 +34,28 @@ internal static class WorkflowDemo
             Console.WriteLine(
                 $"Saved attempt: {attempt.Result.Score}/{attempt.Result.TotalQuestions}; " +
                 $"passed: {attempt.Result.Passed}");
+
+            var progressPath = Path.Combine(directory, "progress.json");
+            var progressService = new CourseProgressService(catalog,
+                new ProgressStore(progressPath));
+            var completed = new[] { "lesson-1", "lesson-2", "lesson-3" };
+            foreach (var lessonId in completed)
+                await progressService.MarkCompletedAsync("learner-a", course.Id, lessonId,
+                    CancellationToken.None);
+
+            // A fresh adapter reads what the completion operations actually saved.
+            var summaries = new CourseSummaryService(catalog, new ProgressStore(progressPath),
+                attempts);
+            var summary = await summaries.GetAsync("learner-a", course.Id,
+                CancellationToken.None);
+            Console.WriteLine($"Summary for {summary.LearnerId} / {summary.CourseId}");
+            Console.WriteLine($"Required lessons: {summary.RequiredCompletedCount}/" +
+                              $"{summary.RequiredTotalCount}");
+            Console.WriteLine($"Course complete: {summary.IsCompleted}");
+
+            var progress = await progressService.MarkCompletedAsync("learner-a", course.Id,
+                "lesson-extra", CancellationToken.None);
+            Console.WriteLine($"Optional lessons completed: {progress.OptionalCompletedCount}");
 
             var endpoint = Environment.GetEnvironmentVariable("QUIZFORGE_FEEDBACK_ENDPOINT");
             if (string.IsNullOrWhiteSpace(endpoint))

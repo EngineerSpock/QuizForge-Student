@@ -2,31 +2,36 @@ namespace QuizForge;
 
 public sealed class CourseProgress
 {
-    private readonly Lesson[] _lessons;
+    private readonly Dictionary<string, Lesson> _lessons;
+    private readonly HashSet<string> _required;
     private readonly HashSet<string> _completed = new();
 
-    public CourseProgress(Lesson[] lessons) => _lessons = lessons;
+    public CourseProgress(Lesson[] lessons)
+    {
+        _lessons = lessons.ToDictionary(lesson => lesson.Id);
+        _required = lessons.Where(lesson => lesson.IsRequired)
+                           .Select(lesson => lesson.Id).ToHashSet();
+    }
 
-    public int TotalCount => _lessons.Length;
-    public int CompletedCount => _completed.Count;
-
-    public string[] GetRemainingRequiredLessonIds() =>
-        _lessons
-            .Where(lesson => lesson.IsRequired && !_completed.Contains(lesson.Id))
-            .Select(lesson => lesson.Id)
-            .ToArray();
+    public int RequiredTotalCount => _required.Count;
+    public int RequiredCompletedCount => _completed.Count(_required.Contains);
+    public int OptionalCompletedCount => _completed.Count - RequiredCompletedCount;
 
     public void MarkCompleted(string lessonId)
     {
-        if (!_lessons.Any(lesson => lesson.Id == lessonId))
+        if (!_lessons.ContainsKey(lessonId))
             throw new ArgumentException("Unknown lesson.", nameof(lessonId));
 
         _completed.Add(lessonId);
     }
 
-    public int OptionalCompletedCount =>
-            _lessons.Count(lesson => !lesson.IsRequired && _completed.Contains(lesson.Id));
-    public int RequiredTotalCount => _lessons.Count(lesson => lesson.IsRequired);
-    public int RequiredCompletedCount =>
-            _lessons.Count(lesson => lesson.IsRequired && _completed.Contains(lesson.Id));
+    public string[] GetRemainingRequiredLessonIds()
+    {
+        return _required.Where(id => !_completed.Contains(id)).ToArray();
+    }
+
+    public string[] GetCompletedLessonIds()
+    {
+        return _completed.ToArray();
+    }
 }

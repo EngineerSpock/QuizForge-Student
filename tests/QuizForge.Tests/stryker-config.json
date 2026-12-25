@@ -1,0 +1,20 @@
+{
+  "stryker-config": {
+    "project": "QuizForge.csproj",
+    "mutate": [
+      "**/CourseSummaryService.cs"
+    ],
+    "test-case-filter": "FullyQualifiedName~CourseSummaryServiceTests",
+    "reporters": [
+      "progress",
+      "html",
+      "json"
+    ],
+    "concurrency": 2,
+    "thresholds": {
+      "high": 80,
+      "low": 60,
+      "break": 0
+    }
+  }
+}

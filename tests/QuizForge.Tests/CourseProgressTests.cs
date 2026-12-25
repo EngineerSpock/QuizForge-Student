@@ -6,57 +6,62 @@ namespace QuizForge.Tests;
 public class CourseProgressTests
 {
     [Test]
-    public void GetRemainingRequiredLessonIds_MixedProgress_ReturnsOnlyIncompleteRequiredLessons()
+    public void GetCompletedLessonIds_ReturnsIndependentSnapshotIncludingOptionalLessons()
     {
-        var course = CourseExamples.WithOptionalLesson();
-        var progress = new CourseProgress(course.Lessons);
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
+        progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-extra");
+
+        var snapshot = progress.GetCompletedLessonIds();
+        Assert.That(snapshot, Is.EquivalentTo(new[] { "lesson-1", "lesson-extra" }));
+        Array.Fill(snapshot, "foreign");
+        progress.MarkCompleted("lesson-2");
+
+        Assert.That(progress.GetCompletedLessonIds(),
+                    Is.EquivalentTo(new[] { "lesson-1", "lesson-2", "lesson-extra" }));
+        Assert.That(snapshot, Is.All.EqualTo("foreign"));
+    }
+
+    [Test]
+    public void MarkCompleted_RequiredLesson_CountsOneOfThree()
+    {
+        var progress = new CourseProgress(CourseExamples.ReferenceCourse().Lessons);
+
         progress.MarkCompleted("lesson-1");
 
+        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(1));
+        Assert.That(progress.RequiredTotalCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void MarkCompleted_SameLessonTwice_CountsItOnce()
+    {
+        var progress = new CourseProgress(CourseExamples.ReferenceCourse().Lessons);
+
+        progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-1");
+
+        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void MarkCompleted_UnknownLesson_RejectsWithoutChangingProgress()
+    {
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
+        progress.MarkCompleted("lesson-1");
+
+        Assert.That(() => progress.MarkCompleted("foreign"), Throws.ArgumentException);
+
+        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(1));
+        Assert.That(progress.OptionalCompletedCount, Is.Zero);
         Assert.That(progress.GetRemainingRequiredLessonIds(),
-            Is.EquivalentTo(new[] { "lesson-2", "lesson-3" }));
+                    Is.EquivalentTo(new[] { "lesson-2", "lesson-3" }));
     }
 
     [Test]
-    public void GetRemainingRequiredLessonIds_AllRequiredLessonsComplete_ReturnsEmpty()
+    public void RequiredProgress_OptionalLessonIncomplete_AllRequiredCanBeComplete()
     {
-        var course = CourseExamples.WithOptionalLesson();
-        var progress = new CourseProgress(course.Lessons);
-        progress.MarkCompleted("lesson-1");
-        progress.MarkCompleted("lesson-2");
-        progress.MarkCompleted("lesson-3");
-
-        Assert.That(progress.GetRemainingRequiredLessonIds(), Is.Empty);
-    }
-
-    [Test]
-    public void MarkCompleted_OptionalLesson_CountsTowardsOverallProgress()
-    {
-        var course = CourseExamples.WithOptionalLesson();
-        var progress = new CourseProgress(course.Lessons);
-
-        progress.MarkCompleted("lesson-extra");
-
-        Assert.That(progress.CompletedCount, Is.EqualTo(1));
-        Assert.That(progress.TotalCount, Is.EqualTo(4));
-    }
-    [Test]
-    public void MarkCompleted_OptionalLesson_CountsItSeparatelyFromRequiredLessons()
-    {
-        var course = CourseExamples.WithOptionalLesson();
-        var progress = new CourseProgress(course.Lessons);
-
-        progress.MarkCompleted("lesson-1");
-        progress.MarkCompleted("lesson-2");
-        progress.MarkCompleted("lesson-extra");
-
-        Assert.That(progress.OptionalCompletedCount, Is.EqualTo(1));
-        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(2));
-    }
-    [Test]
-    public void RequiredProgress_OptionalLessonIncomplete_IsThreeOfThree()
-    {
-        var course = CourseExamples.WithOptionalLesson();
-        var progress = new CourseProgress(course.Lessons);
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
 
         progress.MarkCompleted("lesson-1");
         progress.MarkCompleted("lesson-2");
@@ -64,43 +69,42 @@ public class CourseProgressTests
 
         Assert.That(progress.RequiredTotalCount, Is.EqualTo(3));
         Assert.That(progress.RequiredCompletedCount, Is.EqualTo(3));
+        Assert.That(progress.OptionalCompletedCount, Is.Zero);
     }
 
     [Test]
-    public void MarkCompleted_KnownLesson_CountsOneOfThree()
+    public void MarkCompleted_OptionalLessonTwice_OnlyCountsOptionalOnce()
     {
-        var course = CourseExamples.ReferenceCourse();
-        var progress = new CourseProgress(course.Lessons);
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
 
-        progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-extra");
+        progress.MarkCompleted("lesson-extra");
 
-        Assert.That(progress.CompletedCount, Is.EqualTo(1));
-        Assert.That(progress.TotalCount, Is.EqualTo(3));
+        Assert.That(progress.RequiredCompletedCount, Is.Zero);
+        Assert.That(progress.RequiredTotalCount, Is.EqualTo(3));
+        Assert.That(progress.OptionalCompletedCount, Is.EqualTo(1));
     }
 
     [Test]
-    public void MarkCompleted_UnknownLesson_RejectsWithoutChangingProgress()
+    public void GetRemainingRequiredLessonIds_MixedProgress_ExcludesCompletedAndOptional()
     {
-        var course = CourseExamples.ReferenceCourse();
-        var progress = new CourseProgress(course.Lessons);
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
         progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-extra");
 
-        Assert.That(() => progress.MarkCompleted("unknown"),
-                    Throws.ArgumentException);
+        var remaining = progress.GetRemainingRequiredLessonIds();
 
-        Assert.That(progress.CompletedCount, Is.EqualTo(1));
-        Assert.That(progress.TotalCount, Is.EqualTo(3));
+        Assert.That(remaining, Is.EquivalentTo(new[] { "lesson-2", "lesson-3" }));
     }
 
     [Test]
-    public void MarkCompleted_SameLessonTwice_CountsItOnce()
+    public void GetRemainingRequiredLessonIds_AllRequiredComplete_ReturnsEmpty()
     {
-        var course = CourseExamples.ReferenceCourse();
-        var progress = new CourseProgress(course.Lessons);
-
+        var progress = new CourseProgress(CourseExamples.WithOptionalLesson().Lessons);
         progress.MarkCompleted("lesson-1");
-        progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-2");
+        progress.MarkCompleted("lesson-3");
 
-        Assert.That(progress.CompletedCount, Is.EqualTo(1));
+        Assert.That(progress.GetRemainingRequiredLessonIds(), Is.Empty);
     }
 }

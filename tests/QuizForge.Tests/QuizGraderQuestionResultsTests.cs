@@ -35,23 +35,4 @@ public class QuizGraderQuestionResultsTests
 
         Assert.That(actual, Is.EquivalentTo(expected));
     }
-
-    [Test]
-    public void Grade_MixedSubmission_RetainsSelectedOptions()
-    {
-        var answers = new[]
-        {
-            new SubmittedAnswer("q1", "B"),
-            new SubmittedAnswer("q2", "B")
-        };
-
-        var result = new QuizGrader().Grade(QuizExamples.FourQuestions(), answers, 75m);
-
-        Assert.That(result.QuestionResults.Select(item =>
-            (item.QuestionId, item.SelectedOptionId)), Is.EquivalentTo(new[]
-        {
-            ("q1", (string?)"B"), ("q2", (string?)"B"),
-            ("q3", (string?)null), ("q4", (string?)null)
-        }));
-    }
 }

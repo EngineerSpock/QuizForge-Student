@@ -1,0 +1,1 @@
+var attempt = new QuizAttempt(learnerId, courseId, SavedResult(passed: true));
