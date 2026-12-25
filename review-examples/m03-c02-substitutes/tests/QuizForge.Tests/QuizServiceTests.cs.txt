@@ -1,0 +1,50 @@
+using NSubstitute;
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class QuizServiceTests
+{
+    [Test]
+    public async Task SubmitAsync_ValidAnswers_ReturnsAndSavesAttempt()
+    {
+        // Arrange
+        var catalog = Substitute.For<ICourseCatalog>();
+        var store = Substitute.For<IQuizAttemptStore>();
+        var course = CourseExamples.ReferenceCourse();
+        var answers = QuizExamples.ThreeCorrectAnswers();
+        var token = CancellationToken.None;
+
+        catalog.Get("course-testing").Returns(course);
+        store.SaveAsync(Arg.Any<QuizAttempt>(), token)
+            .Returns(Task.CompletedTask);
+
+        var service = new QuizService(catalog, store, new QuizGrader());
+
+        // Act
+        var attempt = await service.SubmitAsync("learner-a", "course-testing", answers, token);
+
+        // Assert
+        AssertExpectedAttempt(attempt);
+
+        await store.Received(1).SaveAsync(
+            Arg.Is<QuizAttempt>(a =>
+                a.LearnerId == "learner-a" &&
+                a.CourseId == "course-testing" &&
+                a.Result.Score == 3 &&
+                a.Result.TotalQuestions == 4 &&
+                a.Result.Passed),
+            token);
+    }
+
+    private static void AssertExpectedAttempt(QuizAttempt attempt)
+    {
+        Assert.That(attempt.LearnerId, Is.EqualTo("learner-a"));
+        Assert.That(attempt.CourseId, Is.EqualTo("course-testing"));
+        Assert.That(attempt.Result.Score, Is.EqualTo(3));
+        Assert.That(attempt.Result.TotalQuestions, Is.EqualTo(4));
+        Assert.That(attempt.Result.Passed, Is.True);
+    }
+
+}

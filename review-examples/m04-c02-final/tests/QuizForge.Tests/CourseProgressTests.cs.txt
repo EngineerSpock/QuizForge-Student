@@ -1,0 +1,45 @@
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class CourseProgressTests
+{
+    [Test]
+    public void MarkCompleted_KnownLesson_CountsOneOfThree()
+    {
+        var course = CourseExamples.ReferenceCourse();
+        var progress = new CourseProgress(course.Lessons);
+
+        progress.MarkCompleted("lesson-1");
+
+        Assert.That(progress.CompletedCount, Is.EqualTo(1));
+        Assert.That(progress.TotalCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void MarkCompleted_UnknownLesson_RejectsWithoutChangingProgress()
+    {
+        var course = CourseExamples.ReferenceCourse();
+        var progress = new CourseProgress(course.Lessons);
+        progress.MarkCompleted("lesson-1");
+
+        Assert.That(() => progress.MarkCompleted("unknown"),
+                    Throws.ArgumentException);
+
+        Assert.That(progress.CompletedCount, Is.EqualTo(1));
+        Assert.That(progress.TotalCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void MarkCompleted_SameLessonTwice_CountsItOnce()
+    {
+        var course = CourseExamples.ReferenceCourse();
+        var progress = new CourseProgress(course.Lessons);
+
+        progress.MarkCompleted("lesson-1");
+        progress.MarkCompleted("lesson-1");
+
+        Assert.That(progress.CompletedCount, Is.EqualTo(1));
+    }
+}

@@ -1,0 +1,1 @@
+Implement R7 from docs/quiz-grading-rules.md in StudyFeedbackService. Update existing provider setups for linked tokens, keeping their callbacks and assertions. Add retry checks for the returned text, reused request, and call count. Run the test project.

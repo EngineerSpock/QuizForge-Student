@@ -1,0 +1,29 @@
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class QuizReviewBuilderTests
+{
+    [Test]
+    public void Build_MixedAttempt_ReturnsExpectedReview()
+    {
+        var quiz = QuizExamples.ReferenceQuiz();
+        var answers = new[]
+        {
+            new SubmittedAnswer("q1", "B"),
+            new SubmittedAnswer("q2", "B")
+        };
+        var result = new QuizGrader().Grade(
+            quiz.Questions, answers, quiz.PassingPercentage);
+
+        var review = new QuizReviewBuilder().Build(quiz, result);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(review.IncorrectCount, Is.EqualTo(1));
+            Assert.That(review.UnansweredCount, Is.EqualTo(2));
+            Assert.That(review.Items, Has.Count.EqualTo(3));
+        });
+    }
+}

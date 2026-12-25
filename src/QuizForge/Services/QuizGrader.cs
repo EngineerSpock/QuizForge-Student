@@ -16,8 +16,11 @@ public sealed class QuizGrader
         decimal percentage = score * 100m / questions.Length;
         bool passed = percentage >= passingPercentage;
 
+        var selectedOptions = answers.ToDictionary(answer => answer.QuestionId,
+                                                   answer => answer.OptionId);
         var questionResults = questions.Select(question =>
-            new QuestionResult(question.Id, correctQuestionIds.Contains(question.Id)));
+            new QuestionResult(question.Id, correctQuestionIds.Contains(question.Id),
+                               selectedOptions.GetValueOrDefault(question.Id)));
 
         return new QuizResult(score, questions.Length, passed, questionResults.ToArray());
     }

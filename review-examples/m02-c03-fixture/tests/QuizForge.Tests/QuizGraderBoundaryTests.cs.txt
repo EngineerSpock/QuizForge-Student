@@ -1,0 +1,19 @@
+using System;
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class QuizGraderBoundaryTests
+{
+    private static QuizQuestion[] CreateQuestions()
+    {
+        return new[]
+        {
+            new QuizQuestion("q1", new[] { "A", "B" }, correctOptionId: "B"),
+            new QuizQuestion("q2", new[] { "A", "B" }, correctOptionId: "A"),
+            new QuizQuestion("q3", new[] { "A", "B" }, correctOptionId: "B"),
+            new QuizQuestion("q4", new[] { "A", "B" }, correctOptionId: "A")
+        };
+    }
+}

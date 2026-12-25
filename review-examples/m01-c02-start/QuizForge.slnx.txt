@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/QuizForge/QuizForge.csproj" />
+  <Project Path="demo/QuizForge.Demo/QuizForge.Demo.csproj" />
+</Solution>

@@ -1,0 +1,41 @@
+namespace QuizForge;
+
+public sealed class QuizQuestion
+{
+    public QuizQuestion(string id, string[] optionIds, string correctOptionId)
+    {
+        Id = id;
+        OptionIds = optionIds;
+        CorrectOptionId = correctOptionId;
+    }
+
+    public string Id { get; }
+    public string[] OptionIds { get; }
+    public string CorrectOptionId { get; }
+}
+
+public sealed class SubmittedAnswer
+{
+    public SubmittedAnswer(string questionId, string optionId)
+    {
+        QuestionId = questionId;
+        OptionId = optionId;
+    }
+
+    public string QuestionId { get; }
+    public string OptionId { get; }
+}
+
+public sealed class QuizResult
+{
+    public QuizResult(int score, int totalQuestions, bool passed)
+    {
+        Score = score;
+        TotalQuestions = totalQuestions;
+        Passed = passed;
+    }
+
+    public int Score { get; }
+    public int TotalQuestions { get; }
+    public bool Passed { get; }
+}

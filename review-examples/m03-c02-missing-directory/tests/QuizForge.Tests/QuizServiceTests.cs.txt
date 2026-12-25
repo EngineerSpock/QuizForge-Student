@@ -1,0 +1,52 @@
+using System.Text.Json;
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class QuizServiceTests
+{
+    [Test]
+    public async Task SubmitAsync_ValidAnswers_ReturnsAndSavesAttempt()
+    {
+        var course = CourseExamples.ReferenceCourse();
+        var answers = QuizExamples.ThreeCorrectAnswers();
+        var filePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"),
+                                    "attempts.jsonl");
+
+        try
+        {
+            var service = new QuizService(new[] { course }, filePath);
+
+            var attempt = await service.SubmitAsync("learner-a", "course-testing", answers,
+                CancellationToken.None);
+
+            AssertExpectedAttempt(attempt);
+
+            var lines = await File.ReadAllLinesAsync(filePath);
+            Assert.That(lines, Has.Length.EqualTo(1));
+
+            var savedAttempt = JsonSerializer.Deserialize<QuizAttempt>(lines[0])
+                ?? throw new JsonException("Expected a quiz attempt.");
+
+            AssertExpectedAttempt(savedAttempt);
+        }
+        finally
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+    }
+
+    private static void AssertExpectedAttempt(QuizAttempt attempt)
+    {
+        Assert.That(attempt.LearnerId, Is.EqualTo("learner-a"));
+        Assert.That(attempt.CourseId, Is.EqualTo("course-testing"));
+        Assert.That(attempt.Result.Score, Is.EqualTo(3));
+        Assert.That(attempt.Result.TotalQuestions, Is.EqualTo(4));
+        Assert.That(attempt.Result.Passed, Is.True);
+    }
+
+}

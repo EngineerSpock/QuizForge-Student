@@ -1,0 +1,18 @@
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public static class CourseExamples
+{
+    public static CourseDefinition ReferenceCourse()
+    {
+        return new CourseDefinition(
+            "course-testing", QuizExamples.ReferenceQuiz(),
+            new[]
+            {
+                new Lesson("lesson-1", isRequired: true),
+                new Lesson("lesson-2", isRequired: true),
+                new Lesson("lesson-3", isRequired: true)
+            });
+    }
+}

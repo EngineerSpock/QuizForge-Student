@@ -1,0 +1,18 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using QuizForge;
+
+namespace QuizForge.Tests;
+
+public class QuizGraderSubmissionTests
+{
+    private static QuizQuestion[] CreateQuestions()
+    {
+        return new[]
+        {
+            new QuizQuestion("q1", new[] { "A", "B" }, correctOptionId: "B"),
+            new QuizQuestion("q2", new[] { "A", "C" }, correctOptionId: "C")
+        };
+    }
+}

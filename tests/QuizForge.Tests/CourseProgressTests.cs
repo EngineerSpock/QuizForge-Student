@@ -46,11 +46,11 @@ public class CourseProgressTests
         var progress = new CourseProgress(course.Lessons);
 
         progress.MarkCompleted("lesson-1");
-
+        progress.MarkCompleted("lesson-2");
         progress.MarkCompleted("lesson-extra");
 
         Assert.That(progress.OptionalCompletedCount, Is.EqualTo(1));
-        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(1));
+        Assert.That(progress.RequiredCompletedCount, Is.EqualTo(2));
     }
     [Test]
     public void RequiredProgress_OptionalLessonIncomplete_IsThreeOfThree()

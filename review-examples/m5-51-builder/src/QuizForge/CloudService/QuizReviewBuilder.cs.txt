@@ -1,0 +1,23 @@
+using System;
+using System.Linq;
+
+namespace QuizForge;
+
+public sealed class QuizReviewBuilder
+{
+    public QuizReview Build(QuizDefinition quiz, QuizResult result)
+    {
+        var questions = quiz.Questions.ToDictionary(question => question.Id);
+        var reviewResults = result.QuestionResults
+            .Where(item => !item.IsCorrect)
+            .ToArray();
+        var items = reviewResults.Select(item => new FeedbackReviewItem(
+            item.QuestionId, questions[item.QuestionId].CorrectOptionId,
+            quiz.Explanations[item.QuestionId], item.SelectedOptionId)).ToArray();
+
+        return new QuizReview(
+            reviewResults.Count(item => item.SelectedOptionId != null),
+            reviewResults.Count(item => item.SelectedOptionId == null),
+            Array.AsReadOnly(items));
+    }
+}

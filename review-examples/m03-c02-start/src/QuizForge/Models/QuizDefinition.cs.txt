@@ -1,0 +1,15 @@
+namespace QuizForge;
+
+public sealed class QuizDefinition
+{
+    public QuizDefinition(string id, QuizQuestion[] questions, decimal passingPercentage)
+    {
+        Id = id;
+        Questions = questions;
+        PassingPercentage = passingPercentage;
+    }
+
+    public string Id { get; }
+    public QuizQuestion[] Questions { get; }
+    public decimal PassingPercentage { get; }
+}

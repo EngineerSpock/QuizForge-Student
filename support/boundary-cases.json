@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Grade_BelowThreshold",
+    "selectedOptions": [
+      "B",
+      "A",
+      "A",
+      "B"
+    ],
+    "threshold": "75",
+    "expectedScore": 2,
+    "expectedPassed": false
+  },
+  {
+    "name": "Grade_AtThreshold",
+    "selectedOptions": [
+      "B",
+      "A",
+      "B",
+      "B"
+    ],
+    "threshold": "75",
+    "expectedScore": 3,
+    "expectedPassed": true
+  },
+  {
+    "name": "Grade_AboveThreshold",
+    "selectedOptions": [
+      "B",
+      "A",
+      "B",
+      "A"
+    ],
+    "threshold": "75",
+    "expectedScore": 4,
+    "expectedPassed": true
+  },
+  {
+    "name": "Grade_ZeroThresholdAcceptsZeroScore",
+    "selectedOptions": [
+      "A",
+      "B",
+      "A",
+      "B"
+    ],
+    "threshold": "0",
+    "expectedScore": 0,
+    "expectedPassed": true
+  },
+  {
+    "name": "Grade_PerfectScoreAt100Percent",
+    "selectedOptions": [
+      "B",
+      "A",
+      "B",
+      "A"
+    ],
+    "threshold": "100",
+    "expectedScore": 4,
+    "expectedPassed": true
+  },
+  {
+    "name": "Grade_ImperfectScoreAt100Percent",
+    "selectedOptions": [
+      "B",
+      "A",
+      "B",
+      "B"
+    ],
+    "threshold": "100",
+    "expectedScore": 3,
+    "expectedPassed": false
+  },
+  {
+    "name": "Grade_RaisedThresholdRejects75Percent",
+    "selectedOptions": [
+      "B",
+      "A",
+      "B",
+      "B"
+    ],
+    "threshold": "76",
+    "expectedScore": 3,
+    "expectedPassed": false
+  }
+]

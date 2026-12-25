@@ -1,0 +1,20 @@
+namespace QuizForge;
+
+public sealed class CourseProgress
+{
+    private readonly Lesson[] _lessons;
+    private readonly HashSet<string> _completed = new();
+
+    public CourseProgress(Lesson[] lessons) => _lessons = lessons;
+
+    public int TotalCount => _lessons.Length;
+    public int CompletedCount => _completed.Count;
+
+    public void MarkCompleted(string lessonId)
+    {
+        if (!_lessons.Any(lesson => lesson.Id == lessonId))
+            throw new ArgumentException("Unknown lesson.", nameof(lessonId));
+
+        _completed.Add(lessonId);
+    }
+}
