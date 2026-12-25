@@ -7,7 +7,23 @@ namespace QuizForge;
 public sealed class QuizGrader
 {
     public QuizResult Grade(QuizQuestion[] questions, SubmittedAnswer[] answers,
-                            decimal passingPercentage)
+                        decimal passingPercentage)
+    {
+        ValidateArguments(questions, answers, passingPercentage);
+
+        var correctQuestionIds = CollectCorrectQuestionIds(questions, answers);
+        int score = correctQuestionIds.Count;
+        decimal percentage = score * 100m / questions.Length;
+        bool passed = percentage >= passingPercentage;
+
+        var questionResults = questions.Select(question =>
+            new QuestionResult(question.Id, correctQuestionIds.Contains(question.Id)));
+
+        return new QuizResult(score, questions.Length, passed, questionResults.ToArray());
+    }
+    private static void ValidateArguments(QuizQuestion[] questions,
+                                         SubmittedAnswer[] answers,
+                                         decimal passingPercentage)
     {
         ArgumentNullException.ThrowIfNull(questions);
         ArgumentNullException.ThrowIfNull(answers);
@@ -22,12 +38,14 @@ public sealed class QuizGrader
         {
             throw new ArgumentOutOfRangeException(nameof(passingPercentage));
         }
-
+    }
+    private static HashSet<string> CollectCorrectQuestionIds(QuizQuestion[] questions,
+                                                           SubmittedAnswer[] answers)
+    {
         // Question definitions come from a valid, trusted course catalog.
         var questionsById = questions.ToDictionary(q => q.Id);
         var answeredQuestionIds = new HashSet<string>();
         var correctQuestionIds = new HashSet<string>();
-        int score = 0;
 
         foreach (var answer in answers)
         {
@@ -53,17 +71,11 @@ public sealed class QuizGrader
 
             if (answer.OptionId == question.CorrectOptionId)
             {
-                score++;
                 correctQuestionIds.Add(question.Id);
             }
         }
 
-        decimal percentage = score * 100m / questions.Length;
-        bool passed = percentage >= passingPercentage;
-
-        var questionResults = questions.Select(question =>
-            new QuestionResult(question.Id, correctQuestionIds.Contains(question.Id)));
-
-        return new QuizResult(score, questions.Length, passed, questionResults.ToArray());
+        return correctQuestionIds;
     }
+
 }
